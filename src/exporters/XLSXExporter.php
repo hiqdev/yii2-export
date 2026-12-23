@@ -36,10 +36,7 @@ class XLSXExporter extends AbstractExporter
 
     private function initOptions(): void
     {
-        $options = new Options();
-        $options->setProperties($this->getProperties());
-
-        $this->options = $options;
+        $this->options = new Options(properties: $this->getProperties());
     }
 
     /**
