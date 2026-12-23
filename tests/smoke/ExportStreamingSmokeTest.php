@@ -3,6 +3,7 @@
 namespace hiqdev\yii2\export\tests\smoke;
 
 use hiqdev\yii2\export\exporters\CSVExporter;
+use hiqdev\yii2\export\exporters\TSVExporter;
 use hiqdev\yii2\export\exporters\XLSXExporter;
 use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use PHPUnit\Framework\TestCase;
@@ -100,5 +101,14 @@ final class ExportStreamingSmokeTest extends TestCase
         $reader->close();
 
         $this->assertSame(self::ROW_COUNT, $rowCount);
+    }
+
+    public function testTsvSeparatesCellsByTabs(): void
+    {
+        $path = $this->tempPath('.tsv');
+
+        (new TSVExporter())->exportToFile($path, ['header' => static fn() => ['id', 'name']]);
+
+        $this->assertSame("\u{FEFF}id\tname\n", file_get_contents($path));
     }
 }

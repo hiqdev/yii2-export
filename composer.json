@@ -47,14 +47,15 @@
     ],
     "require": {
         "ext-intl": "*",
-        "openspout/openspout": "~4.32"
+        "openspout/openspout": "^5.16.2"
     },
     "require-dev": {
         "hiqdev/hidev-php": "<2.0",
         "hiqdev/hidev-hiqdev": "<2.0",
         "opis/closure": "3.x-dev as 3.6.x-dev",
         "phpunit/phpunit": "^13",
-        "hiqdev/hipanel-core": "dev-master"
+        "hiqdev/hipanel-core": "dev-master",
+        "wbraganca/yii2-dynamicform": "dev-update-dependencies as dev-master"
     },
     "autoload": {
         "psr-4": {
@@ -71,16 +72,15 @@
         {
             "type": "composer",
             "url": "https://asset-packagist.org"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/tafid/yii2-dynamicform.git"
         }
     ],
     "minimum-stability": "dev",
     "prefer-stable": true,
     "config": {
-        "audit": {
-            "ignore": {
-                "PKSA-5r1g-c7b7-y1zg": "symfony/dom-crawler 3.x via a dev-only dependency, tests only"
-            }
-        },
         "allow-plugins": {
             "yiisoft/yii2-composer": true,
             "yiisoft/composer-config-plugin": false,

@@ -378,8 +378,10 @@ abstract class AbstractExporter implements ExporterInterface
     protected function sanitizeRow(?string $value): ?string
     {
         if ($value) {
-            $value = str_replace('&nbsp;', '', strip_tags($value));
-            $value = trim(preg_replace('/\s\s+/', '', $value));
+            // a line break or the edge of a block separates words, its tag must not glue them
+            $value = preg_replace('~<(?:br|/?(?:div|p|li|dt|dd|tr|td|pre|blockquote|h[1-6]))\b~i', ' $0', $value);
+            $value = html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $value = trim(preg_replace('/\s+/', ' ', str_replace("\u{00A0}", ' ', $value)));
 
             return ltrim($value, '=+');
         }

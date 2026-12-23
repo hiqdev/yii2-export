@@ -4,6 +4,7 @@ namespace hiqdev\yii2\export\tests\unit\exporters;
 
 use hiqdev\hiart\ActiveDataProvider;
 use hiqdev\yii2\export\tests\fixtures\ExposedCsvExporter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yii;
 
@@ -69,5 +70,27 @@ final class AbstractExporterRowsTest extends TestCase
         $this->assertSame('SUM(A1:A9)', $exporter->sanitizeRowPublic('=SUM(A1:A9)'));
         $this->assertNull($exporter->sanitizeRowPublic(null));
         $this->assertNull($exporter->sanitizeRowPublic(''));
+    }
+
+    #[DataProvider('htmlValues')]
+    public function testSanitizeRowTurnsHtmlIntoReadableText(string $html, string $text): void
+    {
+        $exporter = $this->makeExporter([['attribute' => 'id', 'label' => 'ID']]);
+
+        $this->assertSame($text, $exporter->sanitizeRowPublic($html));
+    }
+
+    public static function htmlValues(): array
+    {
+        return [
+            'blocks and breaks separate words' => ['<div>VIP client</div><div>call first<br>then mail</div>', 'VIP client call first then mail'],
+            'inline tags do not'               => ['<b>12</b>34', '1234'],
+            'a no-break space is a space'      => ["10&nbsp;servers\u{00A0}in total", '10 servers in total'],
+            'a run of spaces is one space'     => ["one\n    two", 'one two'],
+            'entities are decoded'             => ['R&amp;D &#8734;', 'R&D ∞'],
+            'an escaped tag stays as text'     => ['a &lt;b&gt; c', 'a <b> c'],
+            'an escaped formula is no formula' => ['&#61;SUM(A1:A9)', 'SUM(A1:A9)'],
+            'text in other alphabets'          => ['<p>Клиент&nbsp;платит</p><p>раз в квартал</p>', 'Клиент платит раз в квартал'],
+        ];
     }
 }
