@@ -90,6 +90,14 @@ final class AbstractExporterRowsTest extends TestCase
             'entities are decoded'             => ['R&amp;D &#8734;', 'R&D ∞'],
             'an escaped tag stays as text'     => ['a &lt;b&gt; c', 'a <b> c'],
             'an escaped formula is no formula' => ['&#61;SUM(A1:A9)', 'SUM(A1:A9)'],
+            'an escaped @ is no formula'       => ['&#64;SUM(A1:A9)', "'@SUM(A1:A9)"],
+            'an escaped minus is no formula'   => ['&#45;2+3+cmd|A0', "'-2+3+cmd|A0"],
+            'a negative sum stays a number'    => ['-12,50', '-12,50'],
+            'a negative sum with a currency'   => ['<b>-&euro;1 200.50</b>', '-€1 200.50'],
+            'a negative sum and its currency'  => ['-12.50 USD', '-12.50 USD'],
+            'a dash stays a dash'              => ['-', '-'],
+            'zero is a value'                  => ['0', '0'],
+            'less than is no tag'              => ['load <5% and < 3 days', 'load <5% and < 3 days'],
             'text in other alphabets'          => ['<p>Клиент&nbsp;платит</p><p>раз в квартал</p>', 'Клиент платит раз в квартал'],
         ];
     }

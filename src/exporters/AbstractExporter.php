@@ -377,16 +377,26 @@ abstract class AbstractExporter implements ExporterInterface
 
     protected function sanitizeRow(?string $value): ?string
     {
-        if ($value) {
+        if ($value !== null && $value !== '') {
+            // `<` that opens no tag is text, strip_tags() would drop everything after it
+            $value = preg_replace('~<(?![a-z/!?])~i', '&lt;', $value);
             // a line break or the edge of a block separates words, its tag must not glue them
             $value = preg_replace('~<(?:br|/?(?:div|p|li|dt|dd|tr|td|pre|blockquote|h[1-6]))\b~i', ' $0', $value);
             $value = html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $value = trim(preg_replace('/\s+/', ' ', str_replace("\u{00A0}", ' ', $value)));
 
-            return ltrim($value, '=+');
+            return $this->escapeFormula(ltrim($value, '=+'));
         }
 
         return null;
+    }
+
+    /** A spreadsheet runs a text starting with `@` or `-` as a formula, unless it is a plain number or a lone dash. */
+    private function escapeFormula(string $value): string
+    {
+        $isNumber = preg_match('~^-\s*(?:\p{Sc}\s*)?\d[\d\s.,]*(?:%|\p{Sc}|[a-z]{2,4})?$~iu', $value) === 1;
+
+        return preg_match('~^(?:@|-.)~u', $value) === 1 && !$isNumber ? "'" . $value : $value;
     }
 
     public function setExportJob(?ExportJob $exportJob): void
