@@ -47,7 +47,7 @@
     ],
     "require": {
         "ext-intl": "*",
-        "openspout/openspout": "~4.32"
+        "openspout/openspout": "^5.16.1"
     },
     "require-dev": {
         "hiqdev/hidev-php": "<2.0",

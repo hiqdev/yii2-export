@@ -23,9 +23,6 @@ class TSVExporter extends CSVExporter
 
     protected function getWriter(): ?WriterInterface
     {
-        $options = new Options();
-        $options->FIELD_DELIMITER = "\t";
-
-        return new Writer($options);
+        return new Writer(new Options(FIELD_DELIMITER: "\t"));
     }
 }
