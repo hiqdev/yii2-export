@@ -78,7 +78,8 @@
     "config": {
         "audit": {
             "ignore": {
-                "PKSA-5r1g-c7b7-y1zg": "symfony/dom-crawler 3.x via a dev-only dependency, tests only"
+                "PKSA-5r1g-c7b7-y1zg": "symfony/dom-crawler 3.x via a dev-only dependency, tests only",
+                "PKSA-8w7r-6fx9-v1x9": "symfony/dom-crawler 3.x via a dev-only dependency, tests only"
             }
         },
         "allow-plugins": {
