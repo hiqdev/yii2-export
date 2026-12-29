@@ -40,6 +40,12 @@ new yii\console\Application([
     'id' => 'yii2-export-tests',
     'basePath' => dirname(__DIR__),
     'components' => [
+        'assetManager' => [
+            'class' => yii\web\AssetManager::class,
+            'basePath' => sys_get_temp_dir(),
+            'baseUrl' => '/',
+            'bundles' => false,
+        ],
         'cache' => ['class' => yii\caching\ArrayCache::class],
         'formatter' => ['class' => yii\i18n\Formatter::class],
         'i18n' => [
