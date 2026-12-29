@@ -4,6 +4,7 @@ namespace hiqdev\yii2\export\tests\unit\exporters;
 
 use hiqdev\hiart\ActiveDataProvider;
 use hiqdev\yii2\export\tests\fixtures\ExposedCsvExporter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yii;
 
@@ -69,5 +70,35 @@ final class AbstractExporterRowsTest extends TestCase
         $this->assertSame('SUM(A1:A9)', $exporter->sanitizeRowPublic('=SUM(A1:A9)'));
         $this->assertNull($exporter->sanitizeRowPublic(null));
         $this->assertNull($exporter->sanitizeRowPublic(''));
+    }
+
+    #[DataProvider('htmlValues')]
+    public function testSanitizeRowTurnsHtmlIntoReadableText(string $html, string $text): void
+    {
+        $exporter = $this->makeExporter([['attribute' => 'id', 'label' => 'ID']]);
+
+        $this->assertSame($text, $exporter->sanitizeRowPublic($html));
+    }
+
+    public static function htmlValues(): array
+    {
+        return [
+            'blocks and breaks separate words' => ['<div>VIP client</div><div>call first<br>then mail</div>', 'VIP client call first then mail'],
+            'inline tags do not'               => ['<b>12</b>34', '1234'],
+            'a no-break space is a space'      => ["10&nbsp;servers\u{00A0}in total", '10 servers in total'],
+            'a run of spaces is one space'     => ["one\n    two", 'one two'],
+            'entities are decoded'             => ['R&amp;D &#8734;', 'R&D ∞'],
+            'an escaped tag stays as text'     => ['a &lt;b&gt; c', 'a <b> c'],
+            'an escaped formula is no formula' => ['&#61;SUM(A1:A9)', 'SUM(A1:A9)'],
+            'an escaped @ is no formula'       => ['&#64;SUM(A1:A9)', "'@SUM(A1:A9)"],
+            'an escaped minus is no formula'   => ['&#45;2+3+cmd|A0', "'-2+3+cmd|A0"],
+            'a negative sum stays a number'    => ['-12,50', '-12,50'],
+            'a negative sum with a currency'   => ['<b>-&euro;1 200.50</b>', '-€1 200.50'],
+            'a negative sum and its currency'  => ['-12.50 USD', '-12.50 USD'],
+            'a dash stays a dash'              => ['-', '-'],
+            'zero is a value'                  => ['0', '0'],
+            'less than is no tag'              => ['load <5% and < 3 days', 'load <5% and < 3 days'],
+            'text in other alphabets'          => ['<p>Клиент&nbsp;платит</p><p>раз в квартал</p>', 'Клиент платит раз в квартал'],
+        ];
     }
 }
